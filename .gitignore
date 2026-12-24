@@ -2,3 +2,5 @@
 .build/
 .swiftpm/
 *.xcuserdata/
+windows/**/bin/
+windows/**/obj/

@@ -1,0 +1,71 @@
+name: Windows
+
+on:
+  push:
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to attach the Windows build to"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.x"
+      - name: Test core
+        run: dotnet test windows/Tests/Tests.csproj -c Release
+      - name: Test window
+        run: dotnet test windows/UiTests/UiTests.csproj -c Release
+        env:
+          SHOTS: ${{ github.workspace }}/shots
+      - name: Publish
+        run: dotnet publish windows/App/App.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+      - name: Start the packaged app
+        shell: pwsh
+        run: |
+          $app = Start-Process publish/QQInvoiceDownloader.exe -PassThru
+          Start-Sleep -Seconds 15
+          if ($app.HasExited) { throw "app exited with $($app.ExitCode)" }
+          Stop-Process -Id $app.Id
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-app
+          path: publish/QQInvoiceDownloader.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: shots
+
+  release:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-app
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          mv QQInvoiceDownloader.exe "QQInvoiceDownloader-${TAG#v}-win-x64.exe"
+          gh release upload "$TAG" "QQInvoiceDownloader-${TAG#v}-win-x64.exe" --repo "$GITHUB_REPOSITORY" --clobber

@@ -4,13 +4,22 @@
 
 ## 中文
 
-本地 macOS 工具，用 QQ 邮箱 IMAP 授权码扫描收件箱里的发票邮件，提取 PDF/OFD/ZIP 附件、PDF/OFD/ZIP 下载链接和报销凭证网页入口。纯本地运行，没有后端。需要 macOS 13 及以上。
+本地 macOS / Windows 工具，用 QQ 邮箱 IMAP 授权码扫描收件箱里的发票邮件，提取 PDF/OFD/ZIP 附件、PDF/OFD/ZIP 下载链接和报销凭证网页入口。纯本地运行，没有后端。需要 macOS 13 及以上，或 64 位 Windows 10 / 11。
 
 ### 下载安装
+
+#### macOS
 
 1. 从 [Releases](https://github.com/XX888QM/qq-invoice-downloader/releases/latest) 下载 `QQInvoiceDownloader-1.0.dmg`（Apple 芯片和 Intel 通用）。
 2. 打开后把“QQ发票下载器”拖进“应用程序”。
 3. 安装包没有经过苹果公证，第一次打开会被系统拦下。到“系统设置 → 隐私与安全性”，点“仍要打开”。如果提示“已损坏”，在终端运行 `xattr -cr "/Applications/QQ发票下载器.app"` 后再打开。
+
+#### Windows
+
+1. 从 [Releases](https://github.com/XX888QM/qq-invoice-downloader/releases/latest) 下载 `QQInvoiceDownloader-1.0-win-x64.exe`，不用安装，双击运行。
+2. 程序没有代码签名，第一次运行如果提示“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”。
+
+Windows 版的不同：微信取票链接用手机扫二维码打开；授权码由当前 Windows 账户加密保存；文件默认存到“下载\QQ发票”。
 
 ### 功能
 
@@ -42,9 +51,16 @@ open .build/QQInvoiceDownloader.app
 
 `scripts/install_app.sh` 使用你本机的 Apple Development 证书签名并安装到 `/Applications`，避免每次覆盖安装后反复询问钥匙串。由旧临时签名首次迁移时仍需点一次“始终允许”。
 
+Windows 版（代码在 `windows/`，需要 .NET 10 SDK）：
+
+```bash
+dotnet test windows/Tests/Tests.csproj
+dotnet publish windows/App/App.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
+```
+
 ### 登录与隐私
 
-首次登录可手动填写邮箱和授权码，也可选择一个文本文件导入（文件里包含邮箱地址和一行“授权码：xxxx”）。登录后授权码保存在 macOS 钥匙串。源码和扫描缓存都不会保存真实授权码。
+首次登录可手动填写邮箱和授权码，也可选择一个文本文件导入（文件里包含邮箱地址和一行“授权码：xxxx”）。登录后授权码保存在 macOS 钥匙串（Windows 版用系统自带加密保存）。源码和扫描缓存都不会保存真实授权码。
 
 ### 许可证
 
@@ -52,13 +68,22 @@ open .build/QQInvoiceDownloader.app
 
 ## English
 
-A local macOS app that scans your QQ Mail inbox for invoice emails using an IMAP authorization code. It collects PDF/OFD/ZIP attachments, PDF/OFD/ZIP download links, and web pages for expense receipts. Everything runs on your Mac, with no backend. Requires macOS 13 or later. The app interface is in Chinese.
+A local app for macOS and Windows that scans your QQ Mail inbox for invoice emails using an IMAP authorization code. It collects PDF/OFD/ZIP attachments, PDF/OFD/ZIP download links, and web pages for expense receipts. Everything runs on your computer, with no backend. Requires macOS 13 or later, or 64-bit Windows 10 / 11. The app interface is in Chinese.
 
 ### Download
+
+#### macOS
 
 1. Get `QQInvoiceDownloader-1.0.dmg` from [Releases](https://github.com/XX888QM/qq-invoice-downloader/releases/latest) (universal: Apple silicon and Intel).
 2. Open it and drag the app into Applications.
 3. The app is not notarized by Apple, so macOS blocks it the first time. Go to System Settings → Privacy & Security and click "Open Anyway". If macOS says the app is damaged, run `xattr -cr "/Applications/QQ发票下载器.app"` in Terminal and open it again.
+
+#### Windows
+
+1. Get `QQInvoiceDownloader-1.0-win-x64.exe` from [Releases](https://github.com/XX888QM/qq-invoice-downloader/releases/latest). No installation is needed.
+2. The app is not code signed. If Windows shows "Windows protected your PC", click "More info" and then "Run anyway".
+
+On Windows, WeChat invoice links are opened by scanning a QR code with your phone, the authorization code is encrypted for your Windows account, and files are saved to `Downloads\QQ发票` by default.
 
 ### Features
 
@@ -90,9 +115,16 @@ open .build/QQInvoiceDownloader.app
 
 `scripts/install_app.sh` signs the app with your own Apple Development certificate and installs it to `/Applications`, so the Keychain does not prompt again after every reinstall. When migrating from an older ad-hoc signature, you still need to click "Always Allow" once.
 
+Windows version (in `windows/`, needs the .NET 10 SDK):
+
+```bash
+dotnet test windows/Tests/Tests.csproj
+dotnet publish windows/App/App.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
+```
+
 ### Sign-in and privacy
 
-On first launch, enter your email and authorization code, or import them from a text file containing the email address and a line `授权码：xxxx`. The authorization code is stored in the macOS Keychain. Neither the source code nor the scan cache contains your real authorization code.
+On first launch, enter your email and authorization code, or import them from a text file containing the email address and a line `授权码：xxxx`. The authorization code is stored in the macOS Keychain (on Windows, encrypted with the built-in data protection). Neither the source code nor the scan cache contains your real authorization code.
 
 ### License
 
