@@ -6,6 +6,12 @@
 
 本地 macOS 工具，用 QQ 邮箱 IMAP 授权码扫描收件箱里的发票邮件，提取 PDF/OFD/ZIP 附件、PDF/OFD/ZIP 下载链接和报销凭证网页入口。纯本地运行，没有后端。需要 macOS 13 及以上。
 
+### 下载安装
+
+1. 从 [Releases](https://github.com/XX888QM/qq-invoice-downloader/releases/latest) 下载 `QQInvoiceDownloader-1.0.dmg`（Apple 芯片和 Intel 通用）。
+2. 打开后把“QQ发票下载器”拖进“应用程序”。
+3. 安装包没有经过苹果公证，第一次打开会被系统拦下。到“系统设置 → 隐私与安全性”，点“仍要打开”。如果提示“已损坏”，在终端运行 `xattr -cr "/Applications/QQ发票下载器.app"` 后再打开。
+
 ### 功能
 
 - 支持最近 3 天、最近 1 个月、最近 3 个月和自定义日期范围，日期按中国时间计算。
@@ -47,6 +53,12 @@ open .build/QQInvoiceDownloader.app
 ## English
 
 A local macOS app that scans your QQ Mail inbox for invoice emails using an IMAP authorization code. It collects PDF/OFD/ZIP attachments, PDF/OFD/ZIP download links, and web pages for expense receipts. Everything runs on your Mac, with no backend. Requires macOS 13 or later. The app interface is in Chinese.
+
+### Download
+
+1. Get `QQInvoiceDownloader-1.0.dmg` from [Releases](https://github.com/XX888QM/qq-invoice-downloader/releases/latest) (universal: Apple silicon and Intel).
+2. Open it and drag the app into Applications.
+3. The app is not notarized by Apple, so macOS blocks it the first time. Go to System Settings → Privacy & Security and click "Open Anyway". If macOS says the app is damaged, run `xattr -cr "/Applications/QQ发票下载器.app"` in Terminal and open it again.
 
 ### Features
 
